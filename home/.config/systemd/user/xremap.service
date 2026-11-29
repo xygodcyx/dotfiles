@@ -1,0 +1,17 @@
+[Unit]
+Description=Xremap
+After=default.target
+
+[Service]
+# --watch=device：蓝牙键盘断线重连后，自动重新 grab 新出现的输入设备
+ExecStart=/usr/bin/xremap --watch=device %h/.config/xremap/config.yaml
+Restart=always
+StandardOutput=journal
+StandardError=journal
+
+MemoryHigh=8M
+MemoryMax=16M
+IPAddressDeny=any
+
+[Install]
+WantedBy=default.target

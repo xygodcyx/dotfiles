@@ -406,6 +406,23 @@ window-rule {
     open-floating true
 }
 
+// Godot 编辑器的辅助窗口（导出、设置、命令面板等）默认按普通窗口平铺，
+// 而且 Godot 会恢复上次的窗口尺寸，很容易比屏幕还大。
+// 主编辑器的标题以 "Godot Engine" 结尾；把它排除后，
+// 其余 Godot 编辑器窗口都按浮动窗口打开。
+//
+// 注意：窗口打开时 Godot 往往还没设置标题，所以无法可靠地用 title 单独匹配
+// 项目设置/编辑器设置。它们的最小宽度约 1360 逻辑像素（2x 缩放时），
+// 如果初始宽度小于这个值，Godot 会撑到最小宽度并向右溢出。
+// 因此这里统一用 90% 宽、80% 高，保证初始尺寸就大于这些设置窗口的最小尺寸。
+window-rule {
+    match app-id=r#"^org\.godotengine\.Editor$"#
+    exclude title=r#"Godot Engine$"#
+    open-floating true
+    default-column-width { proportion 0.9; }
+    default-window-height { proportion 0.8; }
+}
+
 // --- NIRI BLUR START ---
 // 顶层的 blur 配置，细节调整 blur 的效果
 blur {
@@ -506,6 +523,13 @@ binds {
     Mod+Alt+W { spawn "waypaper"; }
     Mod+F2 { spawn-sh "pkill waybar || true && waybar"; }
     Mod+F3 { spawn-sh "pkill fcitx5 || true && fcitx5 -d"; }
+
+    // 把当前窗口缩放到屏幕的 90% 宽、80% 高并居中。
+    // 适合从别的屏幕/上次会话恢复后尺寸过大的浮动窗口；
+    // 注意 Mod+R 只循环列宽，窗口高度要用 Mod+Ctrl+Shift+R 或这个快捷键调整。
+    Mod+Alt+R hotkey-overlay-title="Fit Window: 90% + Center" {
+        spawn-sh "niri msg action set-window-width '90%'; niri msg action set-window-height '80%'; sleep 0.15; niri msg action center-window";
+    }
 
     // Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn-sh "ghostty >/dev/null 2>&1 &"; }
 
@@ -716,6 +740,7 @@ Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn-sh "kitty --working-
     // maximize-window-to-edges doesn't: the window expands to the edges of the screen.
     // This bind corresponds to normal window maximizing,
     // e.g. by double-clicking on the titlebar.
+    // 注意：对浮动窗口按 Mod+M 会先取消浮动再铺满全屏，不适合用来“缩小”对话框。
     Mod+M { maximize-window-to-edges; }
 
     // Expand the focused column to space not taken up by other fully visible columns.
@@ -743,6 +768,8 @@ Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn-sh "kitty --working-
     Mod+Shift+Equal { set-window-height "+10%"; }
 
     // Move the focused window between the floating and the tiling layout.
+    // Godot 的对话框默认已经浮动；再按 Mod+V 会把它们平铺到新列。
+    // 如果浮动窗口被平铺窗口挡住，用 Mod+Shift+V 在浮动层和平铺层之间切换焦点。
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 

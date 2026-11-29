@@ -2,7 +2,7 @@ modmap:
   - remap:
       CapsLock: CONTROL_L
     device:
-      only: ["HS6209 2.4G Wireless Receiver", "AT Translated Set 2 keyboard"]
+      only: ["HS6209 2.4G Wireless Receiver", "AT Translated Set 2 keyboard", "OKR255 BT2 Keyboard"]
 keymap:
   - remap:
       # Ctrl-P: Up
